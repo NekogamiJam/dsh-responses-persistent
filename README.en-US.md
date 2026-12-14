@@ -6,7 +6,7 @@ Adds **Persistent** to the reasoning menu of selected OpenAI Responses models in
 
 ## Install and try
 
-Download [the prebuilt tarball](https://github.com/NekogamiJam/dsh-responses-persistent/releases/latest/download/dsh-responses-persistent.tgz) and add it through the DSH plugin manager. Alternatively, from the download directory:
+Run `dsh plugin add dsh-responses-persistent@0.4.0` or download [the prebuilt tarball](https://github.com/NekogamiJam/dsh-responses-persistent/releases/latest/download/dsh-responses-persistent.tgz) and add it through the DSH plugin manager. Alternatively, from the download directory:
 
 ```sh
 dsh plugin add ./dsh-responses-persistent.tgz
@@ -16,9 +16,13 @@ dsh plugin add ./dsh-responses-persistent.tgz
 2. In an idle standard session, choose that model and select **Persistent** under reasoning effort. To leave Persistent, select a regular effort such as Medium. The selection is scoped to the session, provider, model and endpoint digest.
 3. Try: “Call clock__curr_time once, report the UTC time and the visible deadline, then stop. Do not wait or modify files.” If a request keeps returning HTTP 400, stop retries. Never post credentials or raw transcripts in issues.
 
+## Prompt cache stability
+
+Version 0.4.0 anchors reminders to SHA-256 digests of the original input prefix instead of the last user-role message. Context notices and media added at the end no longer move earlier instructions. Renewals append a new deadline. Follow-ups get a fresh budget and may reuse matching historical markers in the same session and route. The in-memory index retains no message bodies or media. It covers up to 32 sessions between turns; histories exceeding 2,048 markers are not carried over. Rewrites, compaction and restarts can still break prefix reuse. Cache hits and costs depend on the provider.
+
 ## Compatibility and cost
 
-Target: DSH 0.3.0-rc.1 desktop, Node.js 22+, standard pi-ai streaming HTTP Responses. No runtime npm dependencies. A short GPT-6.3 Astra test on Muze AI succeeded with the same compatibility path in 0.2.0. **Direct OpenAI access is unverified.** Gateways must accept `reasoning.effort: "disabled"` and `reasoning.context: "all_turns"`. Selecting the menu item does not prove that the server supports a particular reasoning capability.
+Target: DSH 0.3.0-rc.1 desktop, Node.js 22+, standard pi-ai streaming HTTP Responses. No runtime npm dependencies. Multi-turn use was tested with GPT-6.3 Astra on Muze AI. DSH 0.3.0-rc.2 was checked at component level, not in the full desktop app. **Direct OpenAI access is unverified.** Gateways must accept `reasoning.effort: "disabled"` and `reasoning.context: "all_turns"`. Selecting the menu item does not prove that the server supports a particular reasoning capability.
 
 The host wraps fetch for selected main requests only. It adds developer instructions, requests encrypted reasoning, and provides a 24-hour budget refreshed on the first request after 12 hours. The budget does not keep DSH running or override provider and tool timeouts. `clock__curr_time` reads system UTC; `clock__sleep` waits 1–43,200,000 ms and supports cancellation and early wake-up. Long turns may cost substantially more. No background scheduling, WebSocket support or in-flight recovery after restart. The UI adapter depends on the DSH model directory and editor layout.
 

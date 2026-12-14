@@ -10,17 +10,29 @@ const same = (a, b) => a && b && a.provider === b.provider && a.model === b.mode
 export function installTransport(ctx, selected) {
   const scope = new AsyncLocalStorage()
   const turns = new Map()
+  const histories = new Map()
   let enabled = true
-  function release(id) {
+  function release(id, boundary = false) {
     const turn = turns.get(id)
     turns.delete(id)
+    if (!boundary) histories.delete(id)
+    else if (turn) {
+      histories.delete(id)
+      const marks = turn.state.marks
+      if (marks.length && marks.length <= 2048) {
+        histories.set(id, { route: turn.route, marks })
+        if (histories.size > 32) histories.delete(histories.keys().next().value)
+      }
+    }
     turn?.stop.abort(fail('turn ended or selection changed'))
   }
   ctx.on('session/event', (session, event) => {
-    if (event.type === 'turn/end' || event.type === 'turn/start') release(session.id)
+    if (event.type === 'turn/end' || event.type === 'turn/start') release(session.id, true)
+    if (event.type === 'model/selection') histories.delete(session.id)
   }, { global: true })
   ctx.on('agent/disposed', ({ agent }) => release(agent.id), { global: true })
   ctx.on('loader/volatile-update', () => {
+    for (const [id, h] of histories) if (selected(h.route)?.endpoint !== h.route.endpoint) histories.delete(id)
     for (const [id, t] of turns) if (selected(t.route)?.endpoint !== t.route.endpoint) release(id)
   }, { global: true })
 
@@ -35,7 +47,10 @@ export function installTransport(ctx, selected) {
     if (!turn) {
       const last = options.messages.findLast(m => ['user', 'assistant', 'tool'].includes(m.role))
       if (last?.role === 'tool') throw fail('no in-memory deadline for pending tool results; start a new user turn')
-      turn = { route, state: budget(), stop: new AbortController() }
+      const h = histories.get(id)
+      histories.delete(id)
+      const history = same(h?.route, route) && h.route.endpoint === route.endpoint ? h.marks : []
+      turn = { route, state: budget(Date.now(), history), stop: new AbortController() }
       turns.set(id, turn)
     }
     if (turn.busy) throw fail('concurrent requests in one session are unsupported')
@@ -111,6 +126,7 @@ export function installTransport(ctx, selected) {
       enabled = false
       for (const id of turns.keys()) release(id)
       if (globalThis.fetch === persistentFetch) globalThis.fetch = previous
+      histories.clear()
       scope.disable()
     }
   }, 'Scope Persistent to selected Responses streams')
