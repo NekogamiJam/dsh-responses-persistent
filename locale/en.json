@@ -1,0 +1,1 @@
+{"meta":{"title":"Responses persistent reasoning","description":"Add Persistent to a saved OpenAI Responses model, then enable it in the session model menu. All endpoints use Codex-style local timing. Direct OpenAI compatibility is unverified. May increase costs. HTTP streaming only; in-flight reasoning cannot resume after restart."}}

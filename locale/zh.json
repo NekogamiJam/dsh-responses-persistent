@@ -1,0 +1,1 @@
+{"meta":{"title":"Responses 持续推理","description":"为已保存的 OpenAI Responses 模型添加 Persistent 选项，再在会话模型菜单启用。统一使用 Codex 风格的本地计时，OpenAI 官方直连未经实测，可能增加费用。仅支持 HTTP 流式请求，重启不能恢复进行中的推理。"}}
