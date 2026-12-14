@@ -1,0 +1,8 @@
+dist/
+node_modules/
+*.tgz
+*.zip
+*.log
+.env*
+.npmrc
+.DS_Store
