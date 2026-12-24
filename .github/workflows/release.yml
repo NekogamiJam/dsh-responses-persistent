@@ -30,8 +30,53 @@ jobs:
       - run: npm run check
       - run: npm test
 
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - dsh: '0.3.0-rc.5'
+            cordis: '4.2.1'
+            schema: '3.20.1'
+            pi_ai: '1.9.0'
+          - dsh: '0.4.0-alpha.1'
+            cordis: '4.2.2-alpha.3'
+            schema: '3.20.2-alpha.3'
+            pi_ai: '1.11.0'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Exercise published components without a model endpoint
+        env:
+          COMPAT_DSH: ${{ matrix.dsh }}
+          COMPAT_CORDIS: ${{ matrix.cordis }}
+          COMPAT_SCHEMA: ${{ matrix.schema }}
+          COMPAT_PI_AI: ${{ matrix.pi_ai }}
+        run: |
+          set -euo pipefail
+          prefix="$RUNNER_TEMP/persistent-host"
+          export DSH_INSTALL_DIR="$prefix/node_modules/@deepseek-ai/dsh"
+          export DSH_TEST_COMPONENTS=1
+          npm install --prefix "$prefix" --ignore-scripts --no-save --no-package-lock --no-audit --no-fund \
+            "@deepseek-ai/dsh-llm-pi-ai@$COMPAT_DSH" "@deepseek-ai/dsh-tools@$COMPAT_DSH" \
+            "@deepseek-ai/dsh-client-ui-model-selection@$COMPAT_DSH" "@deepseek-ai/cordis@$COMPAT_CORDIS" \
+            "@deepseek-ai/schemastery@$COMPAT_SCHEMA" "@earendil-works/pi-ai@$COMPAT_PI_AI" semver@7.8.5
+          mkdir -p "$DSH_INSTALL_DIR"
+          node test/compat.mjs "$COMPAT_DSH"
+          node test/host.mjs
+          node --test test/clock.test.js
+
   pack:
-    needs: test
+    needs: [test, compatibility]
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:

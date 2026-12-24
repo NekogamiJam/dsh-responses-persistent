@@ -6,7 +6,7 @@
   "main": "./index.js",
   "engines": {
     "node": ">=22",
-    "dsh": "^0.3.0-rc.1"
+    "dsh": "^0.3.0-rc.1 || 0.4.0-alpha.1"
   },
   "dsh": {
     "bundle": {

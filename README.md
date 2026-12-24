@@ -4,7 +4,7 @@
 
 在「推理等级」里选择 **Persistent**，让模型在多次工具调用之间查看 UTC 时间和剩余预算。切回普通档位即可退出。
 
-v0.4.0 面向 DeepSeek Harness 0.3.0-rc.1 / rc.2 桌面 Web 和标准模式 pi-ai HTTP Responses。为 GPT-6.3 Astra 等模型增加 Persistent 选项。插件不增加 Provider，不读取 API 密钥配置，也不需要额外代理。
+v0.4.0 面向 DeepSeek Harness 桌面 Web 的标准模式和 pi-ai HTTP Responses。当前源码额外适配 DSH 0.4.0-alpha.1；这不改变已发布的 v0.4.0 安装包。为 GPT-6.3 Astra 等模型增加 Persistent 选项；不增加 Provider，不读取 API 密钥配置，也不需要额外代理。
 
 ## 兼容性
 

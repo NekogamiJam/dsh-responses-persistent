@@ -72,7 +72,7 @@ test('abort, route replacement, disposal and unloading clear outstanding waits',
   await assert.rejects(fourth,/unloaded/)
 })
 
-if (process.versions.electron && process.env.DSH_INSTALL_DIR) test('installed SDK schema, per-agent registry and execution', async t => {
+if (process.env.DSH_INSTALL_DIR && (process.versions.electron || process.env.DSH_TEST_COMPONENTS === '1')) test('installed SDK schema, per-agent registry and execution', async t => {
   const {a,b,sleep,get} = fixture(t,true)
   assert.equal(get(b),undefined)
   assert.equal(get(a).parameters.properties.duration_ms.type,'integer')

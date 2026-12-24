@@ -3,6 +3,9 @@ window.__ModuleLoader__.load({
   factory(require) {
     const React = require('react')
     const { createPortal } = require('react-dom')
+    // Cordis 4.2.1 uses dotted associated keys. On newer Cordis, ask the
+    // runtime for its canonical spelling without changing ctx.remote.* access.
+    const serviceKey = require('@deepseek-ai/cordis').normalizeServiceName ?? (key => key)
     const h = React.createElement
     const ns = 'responses-persistent'
     const protocol = 'openai-responses'
@@ -342,7 +345,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'locale', 'remote', 'remote.settings', 'remote.llm', 'modelDirectories'],
+      inject: ['slots', 'locale', 'remote', serviceKey('remote.settings'), serviceKey('remote.llm'), 'modelDirectories'],
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(ns, copy), 'Persistent translations')
         const t = ctx.locale.bind(ns)
