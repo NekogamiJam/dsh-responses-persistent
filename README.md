@@ -4,7 +4,7 @@
 
 在「推理等级」里选择 **Persistent**，让模型在多次工具调用之间查看 UTC 时间和剩余预算。切回普通档位即可退出。
 
-v0.4.0 面向 DeepSeek Harness 桌面 Web 的标准模式和 pi-ai HTTP Responses。当前源码额外适配 DSH 0.4.0-alpha.1；这不改变已发布的 v0.4.0 安装包。为 GPT-6.3 Astra 等模型增加 Persistent 选项；不增加 Provider，不读取 API 密钥配置，也不需要额外代理。
+面向 DeepSeek Harness 桌面 Web 的标准模式和 pi-ai HTTP Responses。v0.4.1 新增对 DSH 0.4.0-alpha.1 的适配，并继续支持 DSH 0.3.0-rc.5。为 GPT-6.3 Astra 等模型增加 Persistent 选项；不增加 Provider，不读取 API 密钥配置，也不需要额外代理。
 
 ## 兼容性
 
@@ -15,7 +15,7 @@ v0.4.0 面向 DeepSeek Harness 桌面 Web 的标准模式和 pi-ai HTTP Response
 
 ## 安装和试用
 
-1. 在 DSH 插件管理器中添加 `dsh-responses-persistent@0.4.0`，或执行 `dsh plugin add dsh-responses-persistent@0.4.0`。也可下载 [v0.4.0 安装包](https://github.com/NekogamiJam/dsh-responses-persistent/releases/download/v0.4.0/dsh-responses-persistent-0.4.0.tgz) 本地安装。升级无需重新添加档位。
+1. 在 DSH 插件管理器中添加 `dsh-responses-persistent@0.4.1`，或执行 `dsh plugin add dsh-responses-persistent@0.4.1`。也可下载 [v0.4.1 安装包](https://github.com/NekogamiJam/dsh-responses-persistent/releases/download/v0.4.1/dsh-responses-persistent-0.4.1.tgz) 本地安装。升级无需重新添加档位。
 2. 在「设置 → 模型」中编辑已保存的 OpenAI Responses 提供商。展开目标模型，启用推理等级，在「添加档位」右侧点击「添加 Persistent」，再保存。重新展开后看到 `Persistent / 24h` 即表示已保存。可删除该行并保存。新建线路请先原生保存一次，支持模型别名。
 3. 新建普通会话，选择该模型，在「推理等级」内选 Persistent。模型按钮会显示 `GPT-6.3 Astra Persistent`。按会话、提供商、模型 ID、接口地址摘要匹配；显示档位不代表上游已确认。
 4. 在 Muze AI 试用时可问：“调用一次 clock__curr_time，报告工具返回的 UTC 时间，然后结束；不要等待或修改文件。” 若出现重复 400，请立即停止重试，反馈脱敏错误，不要分享密钥或完整请求。

@@ -1,6 +1,6 @@
 # 测试与兼容性
 
-## DSH 双版本回归（源码）
+## 0.4.1：DSH 双版本回归
 
 - DSH 0.3.0-rc.5 / Cordis 4.2.1 / pi-ai 1.9.0，以及 DSH 0.4.0-alpha.1 / Cordis 4.2.2-alpha.3 / pi-ai 1.11.0，分别使用发布组件离线测试。覆盖版本门槛、Cordis 客户端注入、真实模型目录中的档位切换、Responses 请求改写、工具续接、跨轮前缀、辅助请求旁路和时钟注册执行。
 - 客户端服务键名随 Cordis 选择 `remote.settings` / `remote.llm` 或 `remote:settings` / `remote:llm`，属性访问保持不变。事件监听已使用对象选项或默认值，不需要兼容分支。

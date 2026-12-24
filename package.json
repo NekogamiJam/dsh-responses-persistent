@@ -1,6 +1,6 @@
 {
   "name": "dsh-responses-persistent",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Per-session Persistent reasoning for OpenAI Responses in DeepSeek Harness",
   "type": "module",
   "main": "./index.js",
