@@ -10,8 +10,11 @@ const host = createRequire(join(process.env.DSH_INSTALL_DIR, 'package.json'))
 const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 const { satisfies } = host('semver')
 assert.ok(satisfies(version, manifest.engines.dsh))
-for (const untested of ['0.4.0-alpha.3', '0.4.0-rc.1', '0.4.0']) {
-  assert.ok(!satisfies(untested, manifest.engines.dsh), `do not advertise untested DSH ${untested}`)
+for (const allowed of ['0.3.0-rc.5', '0.4.0-alpha.1', '0.4.0-alpha.2', '0.4.0-rc.1', '0.4.0-rc.2', '0.4.0', '0.4.1']) {
+  assert.ok(satisfies(allowed, manifest.engines.dsh), `expected the gate to admit DSH ${allowed}`)
+}
+for (const denied of ['0.3.0-alpha.1', '0.4.0-alpha.3', '0.4.1-rc.1', '0.5.0-rc.1', '0.5.0']) {
+  assert.ok(!satisfies(denied, manifest.engines.dsh), `expected the gate to reject DSH ${denied}`)
 }
 const directoryPackage = '@deepseek-ai/dsh-client-ui-model-selection'
 assert.equal(host(`${directoryPackage}/package.json`).version, version)
