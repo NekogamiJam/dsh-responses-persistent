@@ -10,7 +10,9 @@ const host = createRequire(join(process.env.DSH_INSTALL_DIR, 'package.json'))
 const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 const { satisfies } = host('semver')
 assert.ok(satisfies(version, manifest.engines.dsh))
-assert.ok(!satisfies('0.4.0-rc.1', manifest.engines.dsh), 'do not advertise an untested prerelease')
+for (const untested of ['0.4.0-alpha.3', '0.4.0-rc.1', '0.4.0']) {
+  assert.ok(!satisfies(untested, manifest.engines.dsh), `do not advertise untested DSH ${untested}`)
+}
 const directoryPackage = '@deepseek-ai/dsh-client-ui-model-selection'
 assert.equal(host(`${directoryPackage}/package.json`).version, version)
 assert.equal(host('@deepseek-ai/dsh-llm-pi-ai/package.json').version, version)

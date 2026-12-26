@@ -47,6 +47,10 @@ jobs:
             cordis: '4.2.2-alpha.3'
             schema: '3.20.2-alpha.3'
             pi_ai: '1.11.0'
+          - dsh: '0.4.0-alpha.2'
+            cordis: '4.2.2-alpha.4'
+            schema: '3.20.2-alpha.4'
+            pi_ai: '1.11.0'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:

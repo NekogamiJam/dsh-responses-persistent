@@ -91,5 +91,20 @@ try {
   assert.deepEqual(active[0].input.slice(0,bodies[2].input.length),bodies[2].input)
   assert.equal(active[0].input.filter(i=>JSON.stringify(i).includes('The task deadline is')).length,2)
   assert.ok(bodies.slice(3).every(x=>!x.input.some(i=>i.type==='reasoning_deadline')))
-  console.log('PASS: real Cordis + pi-ai, Persistent, tool continuation, new turn, parallel isolation and auxiliary bypass')
+  // Pressure compaction can replace the answered prefix mid-turn while retaining
+  // a tool call and its unread result. Do not replay stale markers or reset time.
+  const retained = await run(id)
+  const deadline = JSON.stringify(bodies.at(-1).input).match(/The task deadline is ([^.]+)\./g).at(-1)
+  await run(id, { messages: [
+    {role:'user',id:'checkpoint',source:{kind:'compaction'},content:[{type:'text',text:'<compacted-summary>Summary</compacted-summary>'}]},
+    {role:'assistant',id:'retained-call',source:{kind:'model',...selection},content:[retained]},
+    {role:'tool',id:'retained-result',source:{kind:'tool',callId:retained.id},toolCallId:retained.id,isError:false,content:[{type:'text',text:'unread result'}]},
+  ] })
+  const compacted = bodies.at(-1).input
+  const wire = JSON.stringify(compacted)
+  assert.deepEqual(wire.match(/The task deadline is ([^.]+)\./g), [deadline])
+  assert.match(wire, /<compacted-summary>Summary<\/compacted-summary>/)
+  assert.doesNotMatch(wire, /runtime reminder|follow up/)
+  assert.ok(compacted.some(x=>x.type==='function_call_output' && x.output.includes('unread result')))
+  console.log('PASS: real Cordis + pi-ai, tool continuation, cross-turn prefixes, auxiliary bypass and pressure compaction')
 } finally { await ctx.fiber.dispose(); assert.equal(globalThis.fetch,mock); globalThis.fetch=saved }
