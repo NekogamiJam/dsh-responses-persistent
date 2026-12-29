@@ -68,7 +68,7 @@ window.__ModuleLoader__.load({
       const notify = () => { for (const fn of subscribers) fn() }
       const refresh = async () => {
         const ticket = ++epoch
-        const next = await read(remote).catch(() => ({ failed: true }))
+        const next = await read(remote).catch(() => null)
         if (stopped || ticket !== epoch) return
         snapshot = next
         notify()
@@ -147,12 +147,12 @@ window.__ModuleLoader__.load({
               const add = Array.from(row.querySelectorAll('button')).find(b => b.textContent.trim() === native('modelReasoningAdd'))
               const group = Array.from(row.querySelectorAll('[role="group"]')).find(g => field(g, 'modelReasoningHelp'))
               if (route && group && !add && group.querySelector('[aria-checked="false"]')) current.off.set(row.dataset.rowKey, route)
-              if (route && add) found.push({ target: add.parentElement, route, key: row.dataset.rowKey, disabled: id.disabled })
+              if (route && add) found.push({ add, route, key: row.dataset.rowKey, disabled: id.disabled })
             }
           }
           if (editor?.apply !== current?.apply) setDrafts(new Map())
           editor = current
-          setRows(prev => prev.length === found.length && found.every((r, i) => r.target === prev[i].target &&
+          setRows(prev => prev.length === found.length && found.every((r, i) => r.add === prev[i].add &&
             r.key === prev[i].key && r.disabled === prev[i].disabled && matches(r.route, prev[i].route)) ? prev : found)
         }
         const click = event => {
@@ -205,7 +205,7 @@ window.__ModuleLoader__.load({
       const [status, setStatus] = React.useState('')
       const commit = async changes => {
         setStatus('saving')
-        try { await store.save(changes); setStatus('saved') } catch { setStatus('failedSave') }
+        try { await store.save(changes); setStatus('') } catch { setStatus('failedSave') }
       }
       const { rows, drafts, setDrafts } = useEditors(anchor, view, native, commit, () => setStatus('failedSave'))
       const disabled = !view?.writable || status === 'saving'
@@ -216,18 +216,19 @@ window.__ModuleLoader__.load({
           [data-row-key] div:has(> [data-persistent-action]) > :not(button) { flex: 0 0 100%; min-width: 0; }
           [data-row-key] div:has(> [data-persistent-action]) > button { order: 1; }
         `),
-        view?.entries && rows.map(({ route, target, key, disabled: locked }) => {
+        view?.entries && rows.map(({ route, add, key, disabled: locked }) => {
+          const target = add.parentElement
+          if (!target) return null
           const draft = drafts.get(key)
-          const checked = draft && matches(route, draft.route) ? draft.value : enabled(view, route)
-          const add = target.querySelector(':scope > button:not([data-persistent-action])')
-          if (!add) return null
+          const saved = enabled(view, route)
+          const checked = draft && matches(route, draft.route) ? draft.value : saved
           const sample = target.querySelector(':scope > div > select')?.parentElement
           const input = sample?.querySelector('input')
           const remove = sample?.querySelector('button')
           const toggle = () => setDrafts(old => {
             const next = new Map(old)
-            if (checked !== enabled(view, route)) next.delete(key)
-            else next.set(key, { route, value: !checked })
+            if (checked === saved) next.set(key, { route, value: !checked })
+            else next.delete(key)
             return next
           })
           const icon = (source, fallback) => {

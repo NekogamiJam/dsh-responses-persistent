@@ -9,12 +9,11 @@ const version = process.argv[2]
 const host = createRequire(join(process.env.DSH_INSTALL_DIR, 'package.json'))
 const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 const { satisfies } = host('semver')
-assert.ok(satisfies(version, manifest.engines.dsh))
-for (const allowed of ['0.3.0-rc.5', '0.4.0-alpha.1', '0.4.0-alpha.2', '0.4.0-rc.1', '0.4.0-rc.2', '0.4.0', '0.4.1']) {
-  assert.ok(satisfies(allowed, manifest.engines.dsh), `expected the gate to admit DSH ${allowed}`)
-}
-for (const denied of ['0.3.0-alpha.1', '0.4.0-alpha.3', '0.4.1-rc.1', '0.5.0-rc.1', '0.5.0']) {
-  assert.ok(!satisfies(denied, manifest.engines.dsh), `expected the gate to reject DSH ${denied}`)
+// DSH opts into prerelease matching when evaluating engines.dsh.
+const admits = candidate => satisfies(candidate, manifest.engines.dsh, { includePrerelease: true })
+assert.ok(admits(version), `expected the gate to admit DSH ${version}`)
+for (const [candidate, expected] of [['0.2.99', false], ['0.3.0-0', true], ['0.4.99-alpha.1', true], ['0.4.99', true], ['0.5.0-0', false]]) {
+  assert.equal(admits(candidate), expected, `unexpected gate result for DSH ${candidate}`)
 }
 const directoryPackage = '@deepseek-ai/dsh-client-ui-model-selection'
 assert.equal(host(`${directoryPackage}/package.json`).version, version)
@@ -22,7 +21,6 @@ assert.equal(host('@deepseek-ai/dsh-llm-pi-ai/package.json').version, version)
 
 const cordis = host('@deepseek-ai/cordis')
 const { Context, Service } = cordis
-const separator = version === '0.3.0-rc.5' ? '.' : ':'
 function loadClient(file, modules) {
   let factory
   const window = { __ModuleLoader__: { load(entry) { factory = entry.factory } } }
@@ -48,10 +46,11 @@ const projected = snapshotStore({ next: selection })
 const mounts = []
 const react = { createElement: (type, props) => ({ type, props }), useSyncExternalStore: (_subscribe, get) => get(),
   useLayoutEffect(fn) { const cleanup = fn(); if (cleanup) mounts.push(cleanup) } }
-const { ModelDirectory } = loadClient(host.resolve(`${directoryPackage}/client`), {
+const { ModelDirectory, ModelDirectoryResolver } = loadClient(host.resolve(`${directoryPackage}/client`), {
   '@deepseek-ai/cordis': cordis, '@deepseek-ai/dsh-client-store': { createSnapshotStore: snapshotStore },
   '@deepseek-ai/dsh-client-ui-primitives/client': {}, react, 'react/jsx-runtime': {},
 })
+const separator = ModelDirectoryResolver.inject.includes('remote:session') ? ':' : '.'
 const sent = []
 const directory = new ModelDirectory(async next => {
   assert.ok(['medium', 'max'].includes(next.reasoningEffort), 'never send the synthetic effort to DSH')

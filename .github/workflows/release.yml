@@ -39,22 +39,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - dsh: '0.3.0-rc.5'
-            cordis: '4.2.1'
-            schema: '3.20.1'
-            pi_ai: '1.9.0'
-          - dsh: '0.4.0-alpha.1'
-            cordis: '4.2.2-alpha.3'
-            schema: '3.20.2-alpha.3'
-            pi_ai: '1.11.0'
-          - dsh: '0.4.0-alpha.2'
-            cordis: '4.2.2-alpha.4'
-            schema: '3.20.2-alpha.4'
-            pi_ai: '1.11.0'
-          - dsh: '0.4.0-rc.1'
-            cordis: '4.3.0'
-            schema: '3.21.0'
-            pi_ai: '1.11.0'
+          # One fixture per published DSH version; pin its shipped SDKs.
+          - { dsh: '0.3.0-alpha.1', cordis: '4.2.0-alpha.4', schema: '3.20.0-alpha.4', pi_ai: '1.9.0' }
+          - { dsh: '0.3.0-rc.1', cordis: '4.2.0', schema: '3.20.0', pi_ai: '1.9.0' }
+          - { dsh: '0.3.0-rc.2', cordis: '4.2.0', schema: '3.20.0', pi_ai: '1.9.0' }
+          - { dsh: '0.3.0-rc.3', cordis: '4.2.1', schema: '3.20.1', pi_ai: '1.9.0' }
+          - { dsh: '0.3.0-rc.4', cordis: '4.2.1', schema: '3.20.1', pi_ai: '1.9.0' }
+          - { dsh: '0.3.0-rc.5', cordis: '4.2.1', schema: '3.20.1', pi_ai: '1.9.0' }
+          - { dsh: '0.4.0-alpha.1', cordis: '4.2.2-alpha.3', schema: '3.20.2-alpha.3', pi_ai: '1.11.0' }
+          - { dsh: '0.4.0-alpha.2', cordis: '4.2.2-alpha.4', schema: '3.20.2-alpha.4', pi_ai: '1.11.0' }
+          - { dsh: '0.4.0-alpha.3', cordis: '4.2.2-alpha.4', schema: '3.20.2-alpha.4', pi_ai: '1.11.0' }
+          - { dsh: '0.4.0-rc.1', cordis: '4.3.0', schema: '3.21.0', pi_ai: '1.11.0' }
+          - { dsh: '0.4.0-rc.2', cordis: '4.3.0', schema: '3.21.0', pi_ai: '1.11.0' }
+          - { dsh: '0.4.1-alpha.1', cordis: '4.3.1-alpha.1', schema: '3.21.1-alpha.1', pi_ai: '1.12.0' }
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:

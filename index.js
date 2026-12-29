@@ -27,10 +27,7 @@ export function apply(ctx, config) {
     const profile = at(ns?.value)
     if ((profile?.api ?? (provider === 'openai' ? 'openai-responses' : null)) !== 'openai-responses') return
     const url = profile?.baseURL ?? at(ns?.base)?.baseURL ?? entry.defaultBaseURL ?? (provider === 'openai' ? 'https://api.openai.com/v1' : '')
-    if (url && endpointHash(url) === choice.endpoint) {
-      try { new URL(url) } catch { return }
-      return choice
-    }
+    if (URL.canParse(url) && endpointHash(url) === choice.endpoint) return choice
   }
   installClocks(ctx, sdk, selected)
   ctx.effect(() => ctx.settings.configure({ auto: false }), 'Use Responses model controls')
